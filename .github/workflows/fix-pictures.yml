@@ -17,21 +17,18 @@ jobs:
               with open(p, encoding='utf-8') as f: return f.read()
           def write(p, s):
               with open(p, 'w', encoding='utf-8') as f: f.write(s)
-          # ---------- index: exact original stats + photo captions ----------
           s = read('index.html')
-          stats = '''<section class="stats"><div class="wrap statsGrid"><div class="stat"><b>First Class</b><span>B.Ed. Adult Education, University of Lagos</span></div><div class="stat"><b>4.63/5.0</b><span>Cumulative Grade Point Average</span></div><div class="stat"><b>Top 100</b><span>Africa Future Leaders 2026</span></div><div class="stat long"><b>3 African countries</b><span>Hackathons hosted across 6 cities</span></div></div></section>'''
-          s, n = re.subn(r'<section class="stats">.*?</section>', stats, s, count=1, flags=re.S)
+          stats = '''<div class="stats"><div class="stat"><b>First Class</b><p>B.Ed. Adult Education, University of Lagos</p></div><div class="stat"><b>4.63/5.0</b><p>Cumulative Grade Point Average</p></div><div class="stat"><b>Top 100</b><p>Africa Future Leaders 2026</p></div><div class="stat long"><b>3 African countries</b><p>Hackathons hosted across 6 cities</p></div></div></div>'''
+          s, n = re.subn(r'<div class="stats">.*?(?=<section><span class="ghost">01)', stats, s, count=1, flags=re.S)
           assert n == 1, 'stats not found'
           s = re.sub(r'<div class="photo">(<img src="images/flags-portrait\.jpg"[^>]*>)</div>', r'<figure class="photo meetphoto">\1<figcaption>— At an international convening</figcaption></figure>', s, count=1)
           s = re.sub(r'<div class="photo">(<img src="images/africa-future-leaders-award\.jpg"[^>]*>)</div>', r'<figure class="photo awardphoto">\1<figcaption>— Top 100 Africa Future Leaders Award, 2026</figcaption></figure>', s, count=1)
           write('index.html', s)
-          # ---------- about: portrait left column, facts beneath as original ----------
           s = read('about.html')
           facts = '<dl class="facts"><div><dt>Based in</dt><dd>Lagos, Nigeria</dd></div><div><dt>Languages</dt><dd>English · Yoruba</dd></div><div><dt>Focus</dt><dd>SDGs 3 · 4 · 9 · 17</dd></div></dl>'
           s, n = re.subn(r'<div class="wrap grid2"><div class="photo">(<img src="images/feyisara-portrait\.jpg"[^>]*>)</div>', r'<div class="wrap grid2 aboutgrid"><div class="aboutside"><figure class="photo aboutphoto">\1</figure>' + facts + '</div>', s, count=1)
           assert n == 1, 'about photo not found'
           write('about.html', s)
-          # ---------- recognition: original picture positions ----------
           rec_main = '''<main><section class="pagehero"><div class="wrap"><span class="ghost">06</span><p class="eyebrow">Recognition</p><h1>Recognised for <em>excellence.</em></h1><p class="lede">Awards and honours spanning leadership, academic excellence, and civic contribution.</p></div></section>
           <section><div class="wrap top100"><div class="top100imgs"><figure><img src="images/africa-future-leaders-award.jpg" alt="Feyisara holding her Top 100 Africa Future Leaders award"><figcaption>— Top 100 Africa Future Leaders Award, 2026</figcaption></figure><figure><img src="images/africa-future-leaders-selection.jpg" alt="Africa Future Leaders selection announcement"><figcaption>— Official selection announcement</figcaption></figure></div><div><p class="eyebrow">Featured recognition · 2026</p><h2>Top 100 <em>Africa Future Leaders.</em></h2><p>Selected as one of the Top 100 Africa Future Leaders for 2026 — recognised among a new generation of African leaders shaping innovation, governance, enterprise, and social impact across the continent.</p><p>The honour reflects sustained work connecting young people, institutions, and technology ecosystems — from hosting hackathons across African cities to representing youth voices in international policy and public health forums.</p><p class="tagrow"><span>Leadership</span><span>Innovation</span><span>Pan-African impact</span></p></div></div></section>
           <section class="alt"><div class="wrap"><p class="eyebrow">MLH recognition</p><blockquote class="quote">“Your responsive, thoughtful, and proactive communication and collaboration.”<cite>— Stephen, Hack Days, Major League Hacking (MLH)</cite></blockquote></div></section>
@@ -58,7 +55,6 @@ jobs:
           s, n = re.subn(r'<main>.*</main>', rec_main, s, count=1, flags=re.S)
           assert n == 1, 'recognition main not found'
           write('recognition.html', s)
-          # ---------- speaking: original card and gallery positions ----------
           def mcard(img, cls, eyebrow, title, body):
               pic = '<div class="mimg ' + cls + '"><img src="images/' + img + '" alt="' + title + '"></div>' if img else '<div class="mimg empty"><span>✦</span></div>'
               return '<article class="mcard">' + pic + '<div class="mbody"><p class="eyebrow">' + eyebrow + '</p><h3>' + title + '</h3><p>' + body + '</p></div></article>'
@@ -95,13 +91,16 @@ jobs:
           s, n = re.subn(r'<main>.*</main>', spk_main, s, count=1, flags=re.S)
           assert n == 1, 'speaking main not found'
           write('speaking.html', s)
-          # ---------- styles: original picture positioning ----------
           css = '''
           /* Original-site picture placement (v3) */
           .hero{height:min(815px,calc(100vh - 72px));min-height:640px;padding:3.4rem 0 0;background:linear-gradient(90deg,rgba(6,21,39,.98) 0%,rgba(6,21,39,.94) 38%,rgba(6,21,39,.55) 55%,rgba(6,21,39,.08) 72%,rgba(6,21,39,.05) 100%),url('images/feyisara-portrait.jpg') right center/auto 100% no-repeat var(--navy)}
+          .hero .wrap,.hero .inner{height:100%}
+          .hero .inner{display:flex;flex-direction:column}
+          .hero .meta{margin-top:auto;padding-bottom:1.7rem}
           .hero h1{font-size:clamp(3.4rem,5.9vw,6.6rem)}
           .hero .sub{max-width:36rem}
           .stats .stat b{font-size:2.55rem}
+          .stats .stat p{margin:.45rem 0 0;color:var(--muted)}
           .stats .stat.long b{font-size:2rem;padding-top:.6rem;white-space:nowrap}
           figure.photo{margin:0}
           .photo{border:0;padding:0;background:none}
