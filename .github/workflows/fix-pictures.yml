@@ -1,0 +1,162 @@
+name: fix-pictures
+on:
+  push:
+    paths: ['.github/workflows/fix-pictures.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply original picture placement and exact stats text
+        run: |
+          python3 - <<'PY'
+          import re, glob, os
+          def read(p):
+              with open(p, encoding='utf-8') as f: return f.read()
+          def write(p, s):
+              with open(p, 'w', encoding='utf-8') as f: f.write(s)
+          # ---------- index: exact original stats + photo captions ----------
+          s = read('index.html')
+          stats = '''<section class="stats"><div class="wrap statsGrid"><div class="stat"><b>First Class</b><span>B.Ed. Adult Education, University of Lagos</span></div><div class="stat"><b>4.63/5.0</b><span>Cumulative Grade Point Average</span></div><div class="stat"><b>Top 100</b><span>Africa Future Leaders 2026</span></div><div class="stat long"><b>3 African countries</b><span>Hackathons hosted across 6 cities</span></div></div></section>'''
+          s, n = re.subn(r'<section class="stats">.*?</section>', stats, s, count=1, flags=re.S)
+          assert n == 1, 'stats not found'
+          s = re.sub(r'<div class="photo">(<img src="images/flags-portrait\.jpg"[^>]*>)</div>', r'<figure class="photo meetphoto">\1<figcaption>— At an international convening</figcaption></figure>', s, count=1)
+          s = re.sub(r'<div class="photo">(<img src="images/africa-future-leaders-award\.jpg"[^>]*>)</div>', r'<figure class="photo awardphoto">\1<figcaption>— Top 100 Africa Future Leaders Award, 2026</figcaption></figure>', s, count=1)
+          write('index.html', s)
+          # ---------- about: portrait left column, facts beneath as original ----------
+          s = read('about.html')
+          facts = '<dl class="facts"><div><dt>Based in</dt><dd>Lagos, Nigeria</dd></div><div><dt>Languages</dt><dd>English · Yoruba</dd></div><div><dt>Focus</dt><dd>SDGs 3 · 4 · 9 · 17</dd></div></dl>'
+          s, n = re.subn(r'<div class="wrap grid2"><div class="photo">(<img src="images/feyisara-portrait\.jpg"[^>]*>)</div>', r'<div class="wrap grid2 aboutgrid"><div class="aboutside"><figure class="photo aboutphoto">\1</figure>' + facts + '</div>', s, count=1)
+          assert n == 1, 'about photo not found'
+          write('about.html', s)
+          # ---------- recognition: original picture positions ----------
+          rec_main = '''<main><section class="pagehero"><div class="wrap"><span class="ghost">06</span><p class="eyebrow">Recognition</p><h1>Recognised for <em>excellence.</em></h1><p class="lede">Awards and honours spanning leadership, academic excellence, and civic contribution.</p></div></section>
+          <section><div class="wrap top100"><div class="top100imgs"><figure><img src="images/africa-future-leaders-award.jpg" alt="Feyisara holding her Top 100 Africa Future Leaders award"><figcaption>— Top 100 Africa Future Leaders Award, 2026</figcaption></figure><figure><img src="images/africa-future-leaders-selection.jpg" alt="Africa Future Leaders selection announcement"><figcaption>— Official selection announcement</figcaption></figure></div><div><p class="eyebrow">Featured recognition · 2026</p><h2>Top 100 <em>Africa Future Leaders.</em></h2><p>Selected as one of the Top 100 Africa Future Leaders for 2026 — recognised among a new generation of African leaders shaping innovation, governance, enterprise, and social impact across the continent.</p><p>The honour reflects sustained work connecting young people, institutions, and technology ecosystems — from hosting hackathons across African cities to representing youth voices in international policy and public health forums.</p><p class="tagrow"><span>Leadership</span><span>Innovation</span><span>Pan-African impact</span></p></div></div></section>
+          <section class="alt"><div class="wrap"><p class="eyebrow">MLH recognition</p><blockquote class="quote">“Your responsive, thoughtful, and proactive communication and collaboration.”<cite>— Stephen, Hack Days, Major League Hacking (MLH)</cite></blockquote></div></section>
+          <section><div class="wrap"><p class="eyebrow">Honours &amp; awards</p><h2>Academic &amp; leadership <em>honours.</em></h2><div class="cards3">
+          <article class="hcard"><p class="eyebrow">University of Lagos</p><h3>Best Graduating Student</h3><p>Department of Adult Education — recognised as the best graduating student of her department, graduating with First Class Honours.</p></article>
+          <article class="hcard"><p class="eyebrow">University of Lagos</p><h3>Best All-Round Student</h3><p>Department of Adult Education — recognised for all-round excellence across academics, leadership, and service.</p></article>
+          <article class="hcard"><img src="images/naaes-student-of-the-year.png" alt="NAAES Student of the Year recognition"><p class="eyebrow">NAAES · UNILAG</p><h3>Student of the Year</h3><p>National Association of Adult Education Students — recognised for outstanding contribution to the student community.</p></article>
+          <article class="hcard"><img src="images/mfm-academic-excellence.png" alt="MFMCF Academic Excellence recognition"><p class="eyebrow">MFMCF · UNILAG</p><h3>Academic Excellence</h3><p>Mountain of Fire and Miracles Campus Fellowship — honoured for sustained academic excellence.</p></article>
+          <article class="hcard"><img src="images/imun-top-performers.png" alt="IMUN top performers recognition"><p class="eyebrow">International MUN</p><h3>IMUN Recognition</h3><p>Recognised among the top performers of the International Model United Nations programme.</p></article>
+          </div></div></section>
+          <section class="alt"><div class="wrap"><p class="eyebrow">Programme contributions</p><h2>Hacktoberfest <em>certificates.</em></h2><p>Certificates of contribution for hosting and supporting Hacktoberfest activations across Nigeria, Kenya, and Rwanda.</p><div class="cards3">
+          <article class="hcard"><p class="eyebrow">Hacktoberfest</p><h3>FUNAAB, Nigeria</h3><p>Certificate of contribution — campus activation host.</p></article>
+          <article class="hcard"><p class="eyebrow">Hacktoberfest</p><h3>LASUCOM, Nigeria</h3><p>Certificate of contribution — campus activation host.</p></article>
+          <article class="hcard"><p class="eyebrow">Hacktoberfest</p><h3>Covenant University, Nigeria</h3><p>Certificate of contribution — campus activation host.</p></article>
+          <article class="hcard"><p class="eyebrow">Hacktoberfest</p><h3>Nairobi, Kenya</h3><p>Certificate of contribution — city activation host.</p></article>
+          <article class="hcard"><p class="eyebrow">Hacktoberfest</p><h3>Kigali, Rwanda</h3><p>Certificate of contribution — remote activation host.</p></article>
+          </div></div></section>
+          <section><div class="wrap"><p class="eyebrow">Letters &amp; recommendations</p><h2>Written <em>recognition.</em></h2><div class="letters">
+          <article class="hcard"><img src="images/world-literacy-recommendation.jpg" alt="World Literacy Foundation recommendation letter"><p class="eyebrow">World Literacy Foundation</p><h3>Youth Ambassador Recommendation</h3><p>Recommendation recognising her service as a Youth Ambassador advocating for literacy and education access.</p></article>
+          <article class="hcard"><img src="images/imun-recommendation.jpg" alt="IMUN recommendation letter"><p class="eyebrow">International Model United Nations</p><h3>IMUN Recommendation</h3><p>Recommendation recognising her diplomacy, research, and leadership within the IMUN programme.</p></article>
+          </div></div></section>
+          <section class="touch"><div class="wrap"><p class="eyebrow">Get in touch</p><h2>Let's build something <em>meaningful.</em></h2><a class="btn gold" href="contact.html">Contact Feyisara</a></div></section></main>'''
+          s = read('recognition.html')
+          s, n = re.subn(r'<main>.*</main>', rec_main, s, count=1, flags=re.S)
+          assert n == 1, 'recognition main not found'
+          write('recognition.html', s)
+          # ---------- speaking: original card and gallery positions ----------
+          def mcard(img, cls, eyebrow, title, body):
+              pic = '<div class="mimg ' + cls + '"><img src="images/' + img + '" alt="' + title + '"></div>' if img else '<div class="mimg empty"><span>✦</span></div>'
+              return '<article class="mcard">' + pic + '<div class="mbody"><p class="eyebrow">' + eyebrow + '</p><h3>' + title + '</h3><p>' + body + '</p></div></article>'
+          media = ''.join([
+              mcard('crafts-ai-episode-one.jpg','contain','Podcast · Crafts School Africa','Crafts AI Podcast — Episode One','Hosted the inaugural episode of the Crafts AI Podcast, exploring artificial intelligence, creativity, and the future of African innovation.'),
+              mcard('fm-talks-complete.jpg','contain','Radio · FM Talks','FM Talks — Youth, Purpose &amp; Impact','Featured on FM Talks discussing youth leadership, purpose-driven careers, and building impact from campus to community.'),
+              mcard('world-literacy-instagram-complete.jpg','contain','Instagram Live · World Literacy Foundation','World Literacy Foundation — Live Session','Youth Ambassador live session on literacy, education access, and empowering young changemakers across Africa.'),
+              mcard('tvc-wake-up-nigeria.jpg','cover','Television · TVC','Wake Up Nigeria — TVC','Television appearance on TVC’s Wake Up Nigeria, sharing perspectives on youth innovation and technology.'),
+              mcard('panelist-speaking.jpg','cover','Panel · Youth &amp; Innovation','Panelist — Youth Innovation Forum','Speaking on youth-led innovation, partnerships, and creating pathways for young Africans in technology.'),
+              mcard('','', 'Conference · Aspire','Aspire Conference','Speaker at the Aspire Conference, inspiring young professionals to lead with purpose and build meaningful careers.'),
+              mcard('cphia-bloom-discussion.jpg','cover','Conference · CPHIA 2026','CPHIA 2026 — Addis Ababa','Presented Bloom Smart Health research at the Conference on Public Health in Africa, engaging delegates from across the continent.'),
+              mcard('africa-future-leaders-speaking.jpg','cover','Summit · Africa Future Leaders','Africa Future Leaders Summit','Addressing fellow young leaders on collaboration, innovation, and Africa’s future.'),
+          ])
+          def fig(img, cap):
+              return '<figure><img src="images/' + img + '" alt="' + cap + '" loading="lazy"><figcaption>— ' + cap + '</figcaption></figure>'
+          cphia = ''.join([fig(a,b) for a,b in [
+              ('cphia-bloom-poster.jpg','Presenting the Bloom Smart Health poster at CPHIA 2026'),
+              ('cphia-bloom-presentation.jpg','Explaining the Bloom Smart Health solution'),
+              ('cphia-bloom-conversation.jpg','Poster exhibition and peer learning'),
+              ('cphia-bloom-discussion.jpg','Discussing digital health innovation'),
+              ('cphia-bloom-visitors.jpg','Sharing Bloom Smart Health with conference visitors'),
+              ('cphia-bloom-with-attendee.jpg','With a fellow CPHIA 2026 attendee'),
+              ('cphia-research-poster.jpg','Bloom Smart Health research poster'),
+              ('cphia-research-with-delegate.jpg','Research discussion with a conference delegate'),
+          ]])
+          journey = ''.join([fig(a,b) for a,b in [
+              ('flags-portrait.jpg','At an international convening'),
+              ('public-health-conference.jpg','Public health conference'),
+              ('young-professionals-bootcamp.jpg','Young Professionals Bootcamp'),
+              ('summit-flags.jpg','Summit flags'),
+          ]])
+          spk_main = '<main><section class="pagehero"><div class="wrap"><span class="ghost">07</span><p class="eyebrow">Speaking &amp; Media</p><h1>On stage, on air, <em>in community.</em></h1><p class="lede">From podcasts and radio to continental conferences, Feyisara speaks on youth innovation, partnerships, AI, and public health.</p></div></section>' + '<section><div class="wrap"><div class="mediaGrid">' + media + '</div></div></section>' + '<section class="alt"><div class="wrap"><p class="eyebrow">CPHIA 2026 · Addis Ababa</p><h2>Bloom Smart Health <em>at CPHIA.</em></h2><div class="gallery4">' + cphia + '</div></div></section>' + '<section><div class="wrap"><p class="eyebrow">Moments</p><h2>The journey <em>so far.</em></h2><div class="gallery4 journey">' + journey + '</div></div></section>' + '<section class="touch"><div class="wrap"><p class="eyebrow">Get in touch</p><h2>Invite Feyisara <em>to speak.</em></h2><a class="btn gold" href="contact.html">Contact Feyisara</a></div></section></main>'
+          s = read('speaking.html')
+          s, n = re.subn(r'<main>.*</main>', spk_main, s, count=1, flags=re.S)
+          assert n == 1, 'speaking main not found'
+          write('speaking.html', s)
+          # ---------- styles: original picture positioning ----------
+          css = '''
+          /* Original-site picture placement (v3) */
+          .hero{height:min(815px,calc(100vh - 72px));min-height:640px;padding:3.4rem 0 0;background:linear-gradient(90deg,rgba(6,21,39,.98) 0%,rgba(6,21,39,.94) 38%,rgba(6,21,39,.55) 55%,rgba(6,21,39,.08) 72%,rgba(6,21,39,.05) 100%),url('images/feyisara-portrait.jpg') right center/auto 100% no-repeat var(--navy)}
+          .hero h1{font-size:clamp(3.4rem,5.9vw,6.6rem)}
+          .hero .sub{max-width:36rem}
+          .stats .stat b{font-size:2.55rem}
+          .stats .stat.long b{font-size:2rem;padding-top:.6rem;white-space:nowrap}
+          figure.photo{margin:0}
+          .photo{border:0;padding:0;background:none}
+          .photo img{width:100%;display:block;object-fit:cover}
+          .photo figcaption,.top100imgs figcaption,.gallery4 figcaption{margin-top:.85rem;color:var(--muted);font-size:.92rem}
+          .grid2:has(.meetphoto){grid-template-columns:5fr 7fr;gap:5rem;align-items:start}
+          .meetphoto img{aspect-ratio:5/7;object-position:50% 18%}
+          .grid2:has(.awardphoto){grid-template-columns:6fr 5.5fr;gap:5rem;align-items:start}
+          .awardphoto img{aspect-ratio:4/5;object-position:50% 16%}
+          .aboutgrid{grid-template-columns:5fr 7fr;gap:5rem;align-items:start}
+          .aboutphoto img{aspect-ratio:4/5;object-position:50% 10%}
+          .facts{margin:1.8rem 0 0}
+          .facts div{display:flex;justify-content:space-between;gap:2rem;padding:.85rem 0;border-top:1px solid var(--line)}
+          .facts dt{color:var(--gold);text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:600}
+          .facts dd{margin:0;text-align:right}
+          .top100{display:grid;grid-template-columns:6fr 5fr;gap:4.5rem;align-items:start}
+          .top100imgs{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem}
+          .top100imgs figure{margin:0}
+          .top100imgs img{width:100%;display:block;aspect-ratio:3/4;object-fit:cover;object-position:50% 14%}
+          .tagrow span{display:inline-block;border:1px solid var(--line);padding:.45rem .9rem;margin:0 .5rem .5rem 0;font-size:.85rem}
+          .cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:2.4rem}
+          .hcard{background:#fffdf7;border:1px solid var(--line);padding:1.6rem}
+          .hcard img{width:100%;display:block;aspect-ratio:4/5;object-fit:cover;object-position:top;margin-bottom:1.3rem}
+          .hcard h3{font-family:'Cormorant Garamond',serif;font-size:1.65rem;font-weight:500;margin:.4rem 0 .6rem}
+          .letters{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-top:2.4rem}
+          .letters .hcard img{aspect-ratio:4/3}
+          .mediaGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem}
+          .mcard{background:#fffdf7;border:1px solid var(--line);display:flex;flex-direction:column}
+          .mimg{aspect-ratio:4/5;background:var(--cream2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+          .mimg img{width:100%;height:100%;display:block;object-fit:contain}
+          .mimg.cover img{object-fit:cover;object-position:50% 18%}
+          .mimg.empty span{font-size:2.4rem;color:var(--gold)}
+          .mbody{padding:1.35rem}
+          .mbody h3{font-family:'Cormorant Garamond',serif;font-size:1.55rem;font-weight:500;line-height:1.15;margin:.45rem 0 .6rem}
+          .gallery4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem;margin-top:2.4rem}
+          .gallery4 figure{margin:0}
+          .gallery4 img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;object-position:50% 22%}
+          .gallery4.journey img{aspect-ratio:3/4;object-position:50% 16%}
+          @media(max-width:1000px){.mediaGrid,.gallery4{grid-template-columns:repeat(2,1fr)}.cards3{grid-template-columns:repeat(2,1fr)}}
+          @media(max-width:760px){.hero{height:auto;min-height:92vh;background-size:cover;background-position:center}.grid2:has(.meetphoto),.grid2:has(.awardphoto),.aboutgrid,.top100,.letters{grid-template-columns:1fr}.cards3,.mediaGrid,.gallery4{grid-template-columns:1fr}.stats .stat.long b{white-space:normal}}
+          '''
+          s = read('styles.css')
+          if 'Original-site picture placement (v3)' not in s:
+              write('styles.css', s + css)
+          for p in glob.glob('*.html'):
+              s = read(p)
+              s = s.replace('styles.css?v=2', 'styles.css?v=3')
+              write(p, s)
+          os.remove('.github/workflows/fix-pictures.yml')
+          print('done')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Match original picture placement and exact stats text"
+          git push
