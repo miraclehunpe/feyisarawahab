@@ -1,0 +1,53 @@
+name: Fetch portfolio images
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/fetch-images.yml
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download images into repo
+        run: |
+          set -e
+          mkdir -p images
+          B=https://feyisarawahab.lovable.app/__l5e/assets-v1
+          curl -fL "$B/69035390-e446-4594-97c7-8242658e7d3a/feyisara-portrait.jpg" -o images/feyisara-portrait.jpg
+          curl -fL "$B/6398ed6c-76e1-4d24-b697-46d760e66c0b/flags-portrait.jpg" -o images/flags-portrait.jpg
+          curl -fL "$B/7cbd5d35-4c49-46cb-b382-8365dafbb87a/africa-future-leaders-award.jpg" -o images/africa-future-leaders-award.jpg
+          curl -fL "$B/3361f7cc-11be-4a3a-b96c-8c2039fb477a/africa-future-leaders-selection.jpg" -o images/africa-future-leaders-selection.jpg
+          curl -fL "$B/a019b09f-6a60-45e8-9431-ac37b7f165c1/naaes-student-of-the-year.png" -o images/naaes-student-of-the-year.png
+          curl -fL "$B/005f046d-d111-4b67-a063-930a787038ee/mfm-academic-excellence.png" -o images/mfm-academic-excellence.png
+          curl -fL "$B/94b0eb19-1322-4026-99b8-7925ce19b29f/imun-top-performers.png" -o images/imun-top-performers.png
+          curl -fL "$B/3c4d4e41-3b97-41df-b244-7a76f53684a4/world-literacy-recommendation.jpg" -o images/world-literacy-recommendation.jpg
+          curl -fL "$B/e55579f0-932e-42c6-a6c3-f24ef54507d0/imun-recommendation.jpg" -o images/imun-recommendation.jpg
+          curl -fL "$B/e5dc9e9e-4ef2-4dfb-8919-495eb56daf17/crafts-ai-episode-one.jpg" -o images/crafts-ai-episode-one.jpg
+          curl -fL "$B/bf519570-42ea-4e8b-90ad-cc706a217454/fm-talks-complete.jpg" -o images/fm-talks-complete.jpg
+          curl -fL "$B/f027c45e-6806-4660-92d4-f8965c280270/world-literacy-instagram-complete.jpg" -o images/world-literacy-instagram-complete.jpg
+          curl -fL "$B/8f10fe92-a99e-4ea0-af47-0d1edf4b0695/tvc-wake-up-nigeria.jpg" -o images/tvc-wake-up-nigeria.jpg
+          curl -fL "$B/37b3e723-8f90-4055-b1d3-3fcd3f604975/panelist-speaking.jpg" -o images/panelist-speaking.jpg
+          curl -fL "$B/09bf6734-a44b-4b7f-aa24-273c2dc0e60b/africa-future-leaders-speaking.jpg" -o images/africa-future-leaders-speaking.jpg
+          curl -fL "$B/5e4bf1ed-1491-4f1a-8f6a-dd54c83863ae/cphia-bloom-poster.jpg" -o images/cphia-bloom-poster.jpg
+          curl -fL "$B/0e327eef-7339-4fd0-b360-9ecb0c8f0ec8/cphia-bloom-presentation.jpg" -o images/cphia-bloom-presentation.jpg
+          curl -fL "$B/bb62a35e-3dcb-4aee-a6da-b035ede7f79b/cphia-bloom-conversation.jpg" -o images/cphia-bloom-conversation.jpg
+          curl -fL "$B/08fd900c-af61-49f7-953c-c649933bfe3f/cphia-bloom-discussion.jpg" -o images/cphia-bloom-discussion.jpg
+          curl -fL "$B/a78e963a-f2fc-4c4d-8836-03b268e2105e/cphia-bloom-visitors.jpg" -o images/cphia-bloom-visitors.jpg
+          curl -fL "$B/ea9d224e-f17f-4df6-8b51-0143fa9ae257/cphia-bloom-with-attendee.jpg" -o images/cphia-bloom-with-attendee.jpg
+          curl -fL "$B/de88683f-8ed2-40a1-ba32-6d72776f3dee/cphia-research-poster.jpg" -o images/cphia-research-poster.jpg
+          curl -fL "$B/208beb01-c25c-427f-88ff-9ab5152c681f/cphia-research-with-delegate.jpg" -o images/cphia-research-with-delegate.jpg
+          curl -fL "$B/559281ca-17f8-4895-8ade-4236237ef33e/public-health-conference.jpg" -o images/public-health-conference.jpg
+          curl -fL "$B/0f94c87a-faa1-4812-89c1-ebc9b82b939e/young-professionals-bootcamp.jpg" -o images/young-professionals-bootcamp.jpg
+          curl -fL "$B/fd0bbe95-67b4-44e1-b8e2-5eb73432d1d7/summit-flags.jpg" -o images/summit-flags.jpg
+          ls -lh images
+          file images/*
+      - name: Commit images
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add images
+          git diff --cached --quiet || git commit -m "Copy portfolio images into repo [skip ci]"
+          git push
