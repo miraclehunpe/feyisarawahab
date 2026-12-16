@@ -1,0 +1,24 @@
+name: Point recommendation form at moderation backend
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/fix-form.yml
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update form endpoint
+        run: |
+          set -e
+          python3 -c "import pathlib; [p.write_text(p.read_text().replace(\"fetch('/',{\",\"fetch('https://feyisarawahab.netlify.app/',{mode:'no-cors',\")) for p in pathlib.Path('.').glob('*.html')]"
+          grep -o "feyisarawahab.netlify.app" index.html | head -1
+          rm .github/workflows/fix-form.yml
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git commit -m "Point recommendation form at moderation backend"
+          git push
