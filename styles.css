@@ -82,3 +82,12 @@ figure.photo{margin:0}
 .gallery4.journey img{aspect-ratio:3/4;object-position:50% 16%}
 @media(max-width:1000px){.mediaGrid,.gallery4{grid-template-columns:repeat(2,1fr)}.cards3{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){.hero{height:auto;min-height:92vh;background-size:cover;background-position:center}.grid2:has(.meetphoto),.grid2:has(.awardphoto),.aboutgrid,.top100,.letters{grid-template-columns:1fr}.cards3,.mediaGrid,.gallery4{grid-template-columns:1fr}.stats .stat.long b{white-space:normal}}
+
+/* Hero fit (v4) */
+.hero{padding-top:2rem}
+.hero .eyebrow{max-width:44rem;line-height:1.55}
+.hero h1{font-size:clamp(3.1rem,5vw,5.6rem);margin:.7rem 0 .9rem}
+.hero .sub{font-size:clamp(1.5rem,2vw,2rem);margin:.4rem 0 .8rem}
+.hero .inner>p:not(.eyebrow):not(.sub){margin:.4rem 0;max-width:36rem}
+.hero .cta{margin-top:1.3rem}
+.hero .meta{padding-bottom:1.2rem}
