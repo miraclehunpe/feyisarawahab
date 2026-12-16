@@ -1,0 +1,36 @@
+name: fix-numbers2
+on:
+  push:
+    paths: ['.github/workflows/fix-numbers2.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Align pagehero numbers with content column
+        run: |
+          python3 - <<'PY'
+          import glob, os
+          css = '''
+          /* Pagehero number alignment (v6) */
+          .pagehero .ghost{width:min(1240px,92%);margin:0 auto 1.4rem}
+          .wrap .ghost{width:auto;margin:0 0 1.4rem}
+          '''
+          with open('styles.css', encoding='utf-8') as f: s = f.read()
+          if 'Pagehero number alignment' not in s:
+              with open('styles.css', 'w', encoding='utf-8') as f: f.write(s + css)
+          for p in glob.glob('*.html'):
+              with open(p, encoding='utf-8') as f: s = f.read()
+              with open(p, 'w', encoding='utf-8') as f: f.write(s.replace('styles.css?v=5', 'styles.css?v=6'))
+          os.remove('.github/workflows/fix-numbers2.yml')
+          print('done')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Align pagehero numbers with content column"
+          git push
