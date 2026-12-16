@@ -1,0 +1,38 @@
+name: fix-name
+on:
+  push:
+    paths: ['.github/workflows/fix-name.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Name site feyisarawahab
+        run: |
+          python3 - <<'PY'
+          import glob, os, re, json
+          manifest = {"name": "feyisarawahab", "short_name": "feyisarawahab", "start_url": ".", "display": "standalone", "background_color": "#f6f1e7", "theme_color": "#081a30", "icons": [{"src": "images/feyisara-portrait.jpg", "sizes": "960x958", "type": "image/jpeg"}]}
+          with open('site.webmanifest', 'w', encoding='utf-8') as f: json.dump(manifest, f)
+          for p in glob.glob('*.html'):
+              with open(p, encoding='utf-8') as f: s = f.read()
+              if p == 'index.html':
+                  s = re.sub(r'<title>.*?</title>', '<title>feyisarawahab — Feyisara Fatima Wahab</title>', s, count=1)
+              if 'og:site_name' not in s:
+                  s = re.sub(r'(</title>)', r'\1<meta name="application-name" content="feyisarawahab"><meta property="og:site_name" content="feyisarawahab"><link rel="manifest" href="site.webmanifest">', s, count=1)
+              with open(p, 'w', encoding='utf-8') as f: f.write(s)
+          if os.path.exists('README.md'):
+              with open('README.md', encoding='utf-8') as f: s = f.read()
+              s = re.sub(r'^# .*', '# feyisarawahab', s, count=1, flags=re.M)
+              with open('README.md', 'w', encoding='utf-8') as f: f.write(s)
+          os.remove('.github/workflows/fix-name.yml')
+          print('done')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Name site feyisarawahab"
+          git push
