@@ -1,0 +1,41 @@
+name: fix-hero
+on:
+  push:
+    paths: ['.github/workflows/fix-hero.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fit hero content inside original hero height
+        run: |
+          python3 - <<'PY'
+          import glob, os
+          css = '''
+          /* Hero fit (v4) */
+          .hero{padding-top:2rem}
+          .hero .eyebrow{max-width:44rem;line-height:1.55}
+          .hero h1{font-size:clamp(3.1rem,5vw,5.6rem);margin:.7rem 0 .9rem}
+          .hero .sub{font-size:clamp(1.5rem,2vw,2rem);margin:.4rem 0 .8rem}
+          .hero .inner>p:not(.eyebrow):not(.sub){margin:.4rem 0;max-width:36rem}
+          .hero .cta{margin-top:1.3rem}
+          .hero .meta{padding-bottom:1.2rem}
+          '''
+          with open('styles.css', encoding='utf-8') as f: s = f.read()
+          if 'Hero fit (v4)' not in s:
+              with open('styles.css', 'w', encoding='utf-8') as f: f.write(s + css)
+          for p in glob.glob('*.html'):
+              with open(p, encoding='utf-8') as f: s = f.read()
+              with open(p, 'w', encoding='utf-8') as f: f.write(s.replace('styles.css?v=3', 'styles.css?v=4'))
+          os.remove('.github/workflows/fix-hero.yml')
+          print('done')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Fit hero content inside original hero height"
+          git push
