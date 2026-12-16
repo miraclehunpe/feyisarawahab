@@ -32,3 +32,53 @@ footer{background:#061527;color:#b9c2d0;padding:4.5rem 0 2rem}footer .brand{colo
 .waFloat{position:fixed;right:1.1rem;bottom:4.6rem;z-index:60;background:var(--navy);color:var(--cream);text-decoration:none;font-weight:600;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;padding:1rem 1.5rem;border-radius:999px;border:1px solid var(--tan);box-shadow:0 16px 36px rgba(7,22,43,.35)}
 @media(max-width:1000px){.links{display:none}.grid2,.grid3,.gallery{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.stat{border-bottom:1px solid var(--line)}}
 @media(max-width:640px){.actions .btn{display:none}.grid2,.grid3,.gallery,.frow,.fgrid{grid-template-columns:1fr}.hero{background:linear-gradient(rgba(6,21,39,.88),rgba(6,21,39,.75)),url('images/feyisara-portrait.jpg') center/cover}.rowitem{grid-template-columns:50px 1fr}.rowitem .meta{display:none}section{padding:4rem 0}.gallery img{height:auto;max-height:420px}}
+
+/* Original-site picture placement (v3) */
+.hero{height:min(815px,calc(100vh - 72px));min-height:640px;padding:3.4rem 0 0;background:linear-gradient(90deg,rgba(6,21,39,.98) 0%,rgba(6,21,39,.94) 38%,rgba(6,21,39,.55) 55%,rgba(6,21,39,.08) 72%,rgba(6,21,39,.05) 100%),url('images/feyisara-portrait.jpg') right center/auto 100% no-repeat var(--navy)}
+.hero .wrap,.hero .inner{height:100%}
+.hero .inner{display:flex;flex-direction:column}
+.hero .meta{margin-top:auto;padding-bottom:1.7rem}
+.hero h1{font-size:clamp(3.4rem,5.9vw,6.6rem)}
+.hero .sub{max-width:36rem}
+.stats .stat b{font-size:2.55rem}
+.stats .stat p{margin:.45rem 0 0;color:var(--muted)}
+.stats .stat.long b{font-size:2rem;padding-top:.6rem;white-space:nowrap}
+figure.photo{margin:0}
+.photo{border:0;padding:0;background:none}
+.photo img{width:100%;display:block;object-fit:cover}
+.photo figcaption,.top100imgs figcaption,.gallery4 figcaption{margin-top:.85rem;color:var(--muted);font-size:.92rem}
+.grid2:has(.meetphoto){grid-template-columns:5fr 7fr;gap:5rem;align-items:start}
+.meetphoto img{aspect-ratio:5/7;object-position:50% 18%}
+.grid2:has(.awardphoto){grid-template-columns:6fr 5.5fr;gap:5rem;align-items:start}
+.awardphoto img{aspect-ratio:4/5;object-position:50% 16%}
+.aboutgrid{grid-template-columns:5fr 7fr;gap:5rem;align-items:start}
+.aboutphoto img{aspect-ratio:4/5;object-position:50% 10%}
+.facts{margin:1.8rem 0 0}
+.facts div{display:flex;justify-content:space-between;gap:2rem;padding:.85rem 0;border-top:1px solid var(--line)}
+.facts dt{color:var(--gold);text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:600}
+.facts dd{margin:0;text-align:right}
+.top100{display:grid;grid-template-columns:6fr 5fr;gap:4.5rem;align-items:start}
+.top100imgs{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem}
+.top100imgs figure{margin:0}
+.top100imgs img{width:100%;display:block;aspect-ratio:3/4;object-fit:cover;object-position:50% 14%}
+.tagrow span{display:inline-block;border:1px solid var(--line);padding:.45rem .9rem;margin:0 .5rem .5rem 0;font-size:.85rem}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:2.4rem}
+.hcard{background:#fffdf7;border:1px solid var(--line);padding:1.6rem}
+.hcard img{width:100%;display:block;aspect-ratio:4/5;object-fit:cover;object-position:top;margin-bottom:1.3rem}
+.hcard h3{font-family:'Cormorant Garamond',serif;font-size:1.65rem;font-weight:500;margin:.4rem 0 .6rem}
+.letters{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-top:2.4rem}
+.letters .hcard img{aspect-ratio:4/3}
+.mediaGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem}
+.mcard{background:#fffdf7;border:1px solid var(--line);display:flex;flex-direction:column}
+.mimg{aspect-ratio:4/5;background:var(--cream2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mimg img{width:100%;height:100%;display:block;object-fit:contain}
+.mimg.cover img{object-fit:cover;object-position:50% 18%}
+.mimg.empty span{font-size:2.4rem;color:var(--gold)}
+.mbody{padding:1.35rem}
+.mbody h3{font-family:'Cormorant Garamond',serif;font-size:1.55rem;font-weight:500;line-height:1.15;margin:.45rem 0 .6rem}
+.gallery4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem;margin-top:2.4rem}
+.gallery4 figure{margin:0}
+.gallery4 img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;object-position:50% 22%}
+.gallery4.journey img{aspect-ratio:3/4;object-position:50% 16%}
+@media(max-width:1000px){.mediaGrid,.gallery4{grid-template-columns:repeat(2,1fr)}.cards3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.hero{height:auto;min-height:92vh;background-size:cover;background-position:center}.grid2:has(.meetphoto),.grid2:has(.awardphoto),.aboutgrid,.top100,.letters{grid-template-columns:1fr}.cards3,.mediaGrid,.gallery4{grid-template-columns:1fr}.stats .stat.long b{white-space:normal}}
