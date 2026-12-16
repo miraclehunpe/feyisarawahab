@@ -1,0 +1,41 @@
+name: fix-numbers
+on:
+  push:
+    paths: ['.github/workflows/fix-numbers.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Separate section numbers from text, no overlay
+        run: |
+          python3 - <<'PY'
+          import glob, os
+          css = '''
+          /* Section numbers stand alone, no overlay (v5) */
+          .ghost{position:static;display:block;width:min(1240px,92%);margin:0 auto 1.6rem;font-size:3.4rem;line-height:1;color:rgba(185,138,62,.55)}
+          .pagehero .ghost{width:auto;margin:0 0 1.4rem}
+          section{padding-top:4.5rem}
+          .pagehero{padding-top:4.5rem}
+          .rowitem{align-items:start}
+          .rowitem .num{display:block;padding-top:.35rem}
+          @media(max-width:760px){.ghost{font-size:2.6rem;margin-bottom:1.1rem}section{padding-top:3.2rem}.pagehero{padding-top:3.2rem}.rowitem{grid-template-columns:44px 1fr;gap:1rem}}
+          '''
+          with open('styles.css', encoding='utf-8') as f: s = f.read()
+          if 'Section numbers stand alone' not in s:
+              with open('styles.css', 'w', encoding='utf-8') as f: f.write(s + css)
+          for p in glob.glob('*.html'):
+              with open(p, encoding='utf-8') as f: s = f.read()
+              with open(p, 'w', encoding='utf-8') as f: f.write(s.replace('styles.css?v=4', 'styles.css?v=5'))
+          os.remove('.github/workflows/fix-numbers.yml')
+          print('done')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Separate section numbers from text, no overlay"
+          git push
