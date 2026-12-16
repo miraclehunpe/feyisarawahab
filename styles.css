@@ -100,3 +100,7 @@ section{padding-top:4.5rem}
 .rowitem{align-items:start}
 .rowitem .num{display:block;padding-top:.35rem}
 @media(max-width:760px){.ghost{font-size:2.6rem;margin-bottom:1.1rem}section{padding-top:3.2rem}.pagehero{padding-top:3.2rem}.rowitem{grid-template-columns:44px 1fr;gap:1rem}}
+
+/* Pagehero number alignment (v6) */
+.pagehero .ghost{width:min(1240px,92%);margin:0 auto 1.4rem}
+.wrap .ghost{width:auto;margin:0 0 1.4rem}
